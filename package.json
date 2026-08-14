@@ -1,0 +1,49 @@
+{
+  "name": "kedin-pdf",
+  "version": "2.0.0",
+  "description": "Create multi-page PDFs from images, exposed as an MCP server tool for agents like Claude Code.",
+  "type": "module",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thiagocolen/kedin-pdf.git"
+  },
+  "homepage": "https://github.com/thiagocolen/kedin-pdf#readme",
+  "bugs": {
+    "url": "https://github.com/thiagocolen/kedin-pdf/issues"
+  },
+  "author": "thiagocolen",
+  "keywords": [
+    "pdf",
+    "images",
+    "pdfkit",
+    "mcp",
+    "model-context-protocol",
+    "claude-code"
+  ],
+  "engines": {
+    "node": ">=18.3.0"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "kedin-pdf-mcp": "mcp/server.js"
+  },
+  "files": [
+    "src",
+    "mcp"
+  ],
+  "scripts": {
+    "start": "node mcp/server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "pdfkit": "^0.15.0",
+    "zod": "^4.4.3"
+  }
+}
