@@ -1,5 +1,5 @@
 {
-  "name": "kedin-pdf",
+  "name": "@thiagocolen/kedin-pdf",
   "version": "2.0.0",
   "description": "Create multi-page PDFs from images, exposed as an MCP server tool for agents like Claude Code.",
   "type": "module",

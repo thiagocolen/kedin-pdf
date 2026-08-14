@@ -38,14 +38,14 @@ Claude Code can register any MCP server with the `claude mcp add` command.
 **1. Install and register in one step**, running the published package via `npx`:
 
 ```bash
-claude mcp add kedin-pdf -- npx -y kedin-pdf-mcp
+claude mcp add kedin-pdf -- npx -y -p @thiagocolen/kedin-pdf kedin-pdf-mcp
 ```
 
 By default this registers the server at **local** scope (only this project).
 To make it available in every project, add `--scope user`:
 
 ```bash
-claude mcp add kedin-pdf --scope user -- npx -y kedin-pdf-mcp
+claude mcp add kedin-pdf --scope user -- npx -y -p @thiagocolen/kedin-pdf kedin-pdf-mcp
 ```
 
 **2. Verify it's registered:**
@@ -85,7 +85,7 @@ Claude Desktop reads its MCP server list from a config file:
   "mcpServers": {
     "kedin-pdf": {
       "command": "npx",
-      "args": ["-y", "kedin-pdf-mcp"]
+      "args": ["-y", "-p", "@thiagocolen/kedin-pdf", "kedin-pdf-mcp"]
     }
   }
 }
@@ -115,26 +115,26 @@ command:
 ```json
 {
   "command": "npx",
-  "args": ["-y", "kedin-pdf-mcp"]
+  "args": ["-y", "-p", "@thiagocolen/kedin-pdf", "kedin-pdf-mcp"]
 }
 ```
 
 Consult your client's documentation for exactly where this config goes —
 the command and args above are the same everywhere. If your client only
 accepts a single executable string rather than `command`/`args`, install
-the package globally (`npm install -g kedin-pdf`) and point it at
-`kedin-pdf-mcp` directly.
+the package globally (`npm install -g @thiagocolen/kedin-pdf`) and point it
+at `kedin-pdf-mcp` directly.
 
 ---
 
 ## Use it as a plain Node.js library (no MCP)
 
 ```bash
-npm install kedin-pdf
+npm install @thiagocolen/kedin-pdf
 ```
 
 ```js
-import { createPdfFromImages } from "kedin-pdf";
+import { createPdfFromImages } from "@thiagocolen/kedin-pdf";
 
 const outputPath = await createPdfFromImages(
   ["./images/page1.jpg", "./images/page2.png"],
@@ -190,10 +190,10 @@ await createPdfFromImages(["./img1.png", "./img2.png"], "./out.pdf", {
 });
 ```
 
-**4. Simulate a real `npm install kedin-pdf`** in another project without
-publishing: `npm pack` produces `kedin-pdf-<version>.tgz` in this directory —
-install that tarball from the other project with
-`npm install ../kedin-pdf/kedin-pdf-<version>.tgz`.
+**4. Simulate a real `npm install @thiagocolen/kedin-pdf`** in another project
+without publishing: `npm pack` produces `thiagocolen-kedin-pdf-<version>.tgz`
+in this directory — install that tarball from the other project with
+`npm install ../kedin-pdf/thiagocolen-kedin-pdf-<version>.tgz`.
 
 ---
 
