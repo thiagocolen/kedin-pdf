@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import { createPdfFromImages } from "../src/pdfGenerator.js";
 import { PDF_FORMATS, PDF_FORMAT_NAMES, DEFAULT_PDF_FORMAT } from "../src/pdfFormats.js";
+import { LINKEDIN_MAX_FILE_BYTES, LINKEDIN_MAX_PAGES, formatBytes } from "../src/linkedinLimits.js";
 
 const server = new McpServer({ name: "kedin-pdf", version: "2.0.0" });
 
@@ -40,7 +41,9 @@ server.registerTool(
     title: "Create a multi-page PDF from images",
     description:
       "Creates a single multi-page PDF from a list of local image file paths, one image per page, " +
-      "scaled to fit the chosen page format while preserving aspect ratio.",
+      "scaled to fit the chosen page format while preserving aspect ratio. The response reports the " +
+      "page count and file size, and warns if the PDF exceeds LinkedIn's document limits " +
+      `(${formatBytes(LINKEDIN_MAX_FILE_BYTES)}, ${LINKEDIN_MAX_PAGES} pages).`,
     inputSchema: {
       imagePaths: z
         .array(z.string())
@@ -51,20 +54,25 @@ server.registerTool(
         .enum(PDF_FORMAT_NAMES)
         .optional()
         .describe(`Output page size (default "${DEFAULT_PDF_FORMAT}"). See list_pdf_formats for options.`),
+      strictLinkedIn: z
+        .boolean()
+        .optional()
+        .describe(
+          "Fail instead of warning when the PDF exceeds LinkedIn's document limits (default false). " +
+            "An oversized PDF is still written to disk."
+        ),
     },
   },
-  async ({ imagePaths, outputPath, format }) => {
+  async ({ imagePaths, outputPath, format, strictLinkedIn }) => {
     try {
       const resolved = path.resolve(outputPath);
-      const resultPath = await createPdfFromImages(imagePaths, resolved, { format });
-      return {
-        content: [
-          {
-            type: "text",
-            text: `Created ${imagePaths.length}-page PDF (${format ?? DEFAULT_PDF_FORMAT}) at: ${resultPath}`,
-          },
-        ],
-      };
+      const result = await createPdfFromImages(imagePaths, resolved, { format, strictLinkedIn });
+      const lines = [
+        `Created ${result.pageCount}-page PDF (${format ?? DEFAULT_PDF_FORMAT}, ` +
+          `${formatBytes(result.fileSizeBytes)}) at: ${result.outputPath}`,
+        ...result.warnings.map((w) => `⚠️ ${w}`),
+      ];
+      return { content: [{ type: "text", text: lines.join("\n") }] };
     } catch (error) {
       return {
         content: [{ type: "text", text: `Error generating PDF: ${error.message}` }],
