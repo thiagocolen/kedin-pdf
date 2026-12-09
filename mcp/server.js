@@ -40,7 +40,10 @@ server.registerTool(
     title: "Create a multi-page PDF from images",
     description:
       "Creates a single multi-page PDF from a list of local image file paths, one image per page, " +
-      "scaled to fit the chosen page format while preserving aspect ratio.",
+      "scaled to fit the chosen page format while preserving aspect ratio. Set split=true to slice " +
+      "each image horizontally into consecutive page-sized slides instead, for carousel designs whose " +
+      "elements run across slide boundaries (e.g. one 1920x800 image -> three 640x800 slides). " +
+      "The response lists any images whose aspect ratio doesn't match the page.",
     inputSchema: {
       imagePaths: z
         .array(z.string())
@@ -51,20 +54,31 @@ server.registerTool(
         .enum(PDF_FORMAT_NAMES)
         .optional()
         .describe(`Output page size (default "${DEFAULT_PDF_FORMAT}"). See list_pdf_formats for options.`),
+      split: z
+        .boolean()
+        .optional()
+        .describe(
+          "Slice each image horizontally into consecutive page-sized slides that line up exactly " +
+            "(default false). The slide count is the image's width divided by the page width at page height."
+        ),
+      slides: z
+        .number()
+        .int()
+        .min(1)
+        .optional()
+        .describe("With split=true and a single image: force this many slides instead of computing it."),
     },
   },
-  async ({ imagePaths, outputPath, format }) => {
+  async ({ imagePaths, outputPath, format, split, slides }) => {
     try {
       const resolved = path.resolve(outputPath);
-      const resultPath = await createPdfFromImages(imagePaths, resolved, { format });
-      return {
-        content: [
-          {
-            type: "text",
-            text: `Created ${imagePaths.length}-page PDF (${format ?? DEFAULT_PDF_FORMAT}) at: ${resultPath}`,
-          },
-        ],
-      };
+      const result = await createPdfFromImages(imagePaths, resolved, { format, split, slides });
+      const lines = [
+        `Created ${result.pageCount}-page PDF (${format ?? DEFAULT_PDF_FORMAT}${split ? ", split" : ""}) ` +
+          `at: ${result.outputPath}`,
+        ...result.warnings.map((w) => `⚠️ ${w}`),
+      ];
+      return { content: [{ type: "text", text: lines.join("\n") }] };
     } catch (error) {
       return {
         content: [{ type: "text", text: `Error generating PDF: ${error.message}` }],

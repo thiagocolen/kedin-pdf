@@ -28,6 +28,38 @@ Supported page formats (4:5 portrait, sized for image-carousel-style PDFs):
   `imagePaths` (required): array of image file paths, in page order.
   `outputPath` (required): where to write the PDF.
   `format` (optional): `"640x800"` or `"480x600"`, defaults to `"640x800"`.
+  `split` (optional): `true` to slice each image into consecutive slides —
+  see [Designs that run across slides](#designs-that-run-across-slides).
+  `slides` (optional): with `split` and a single image, force the slide count.
+
+  The response reports the page count and warns about any image whose aspect
+  ratio doesn't match the page (it would otherwise be letterboxed).
+
+### Designs that run across slides
+
+A popular carousel trick is an arrow, shape or photo that starts on one
+slide and continues onto the next, nudging readers to swipe. To build one:
+
+1. Design a single wide canvas that is exactly N pages wide — e.g.
+   **3240 × 1350 px** for three 1080 × 1350 slides, or 1920 × 800 for three
+   640 × 800 slides.
+2. Export it as one PNG/JPG.
+3. Pass it with `"split": true`:
+
+   ```json
+   {
+     "imagePaths": ["./design/intro.png", "./design/panorama.png", "./design/outro.png"],
+     "outputPath": "./output/carousel.pdf",
+     "split": true
+   }
+   ```
+
+Each image becomes `round(imageRatio / pageRatio)` slides (a normal 4:5
+image stays one slide), so you can mix regular slides and panoramic
+sections in one call. The image is embedded once and shared by its slides,
+so splitting doesn't multiply the file size. If the canvas isn't an exact
+multiple of the page, the overflow is cropped evenly from both ends and the
+response includes a warning with the exact size to use.
 
 ---
 
@@ -136,13 +168,14 @@ npm install @thiagocolen/kedin-pdf
 ```js
 import { createPdfFromImages } from "@thiagocolen/kedin-pdf";
 
-const outputPath = await createPdfFromImages(
+const { outputPath, pageCount, warnings } = await createPdfFromImages(
   ["./images/page1.jpg", "./images/page2.png"],
   "./output/carousel.pdf",
-  { format: "480x600" } // optional, defaults to "640x800"
+  { format: "480x600" } // optional: format (default "640x800"), split, slides
 );
 
-console.log("PDF created at", outputPath);
+console.log(`Created ${pageCount}-page PDF at`, outputPath);
+for (const warning of warnings) console.warn(warning);
 ```
 
 ---
