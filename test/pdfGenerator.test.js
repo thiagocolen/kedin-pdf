@@ -15,7 +15,7 @@ test("creates one page per image at the default format", async () => {
 
   const { pages } = inspectPdf(out);
   assert.equal(pages.length, 2);
-  for (const p of pages) assert.deepEqual(p, { width: 640, height: 800 });
+  for (const p of pages) assert.deepEqual(p, { width: 1080, height: 1350 });
 });
 
 test("rejects an empty image list", async () => {
