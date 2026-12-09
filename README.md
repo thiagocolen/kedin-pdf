@@ -28,6 +28,28 @@ Supported page formats (4:5 portrait, sized for image-carousel-style PDFs):
   `imagePaths` (required): array of image file paths, in page order.
   `outputPath` (required): where to write the PDF.
   `format` (optional): `"640x800"` or `"480x600"`, defaults to `"640x800"`.
+  `strictLinkedIn` (optional): `true` to fail instead of warn when the PDF
+  exceeds LinkedIn's limits (see below). Defaults to `false`.
+
+  The response reports the page count and file size, plus a `⚠️` line for
+  each limit that was exceeded.
+
+### LinkedIn limits
+
+LinkedIn carousels are document posts, which LinkedIn limits to **100 MB**
+and **300 pages**
+([LinkedIn Help](https://www.linkedin.com/help/linkedin/answer/a518909)).
+kedin-pdf checks every PDF against both:
+
+- By default, going over either limit adds a **warning** and the PDF is still
+  created. Not every PDF is headed for LinkedIn.
+- With `strictLinkedIn: true`, going over the page limit fails before
+  anything is written. Going over the size limit fails after writing, and
+  the oversized file is kept on disk.
+
+kedin-pdf embeds images as-is, without recompressing them, so the PDF ends
+up about as large as its images combined. To stay well under 100 MB, export
+slides as **JPG** rather than PNG (large PNG exports are often 5–15 MB each).
 
 ---
 
@@ -136,13 +158,14 @@ npm install @thiagocolen/kedin-pdf
 ```js
 import { createPdfFromImages } from "@thiagocolen/kedin-pdf";
 
-const outputPath = await createPdfFromImages(
+const { outputPath, pageCount, fileSizeBytes, warnings } = await createPdfFromImages(
   ["./images/page1.jpg", "./images/page2.png"],
   "./output/carousel.pdf",
-  { format: "480x600" } // optional, defaults to "640x800"
+  { format: "480x600" } // optional: format (default "640x800"), strictLinkedIn
 );
 
-console.log("PDF created at", outputPath);
+console.log(`Created ${pageCount}-page PDF (${fileSizeBytes} bytes) at`, outputPath);
+for (const warning of warnings) console.warn(warning);
 ```
 
 ---
