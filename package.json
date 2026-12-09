@@ -39,7 +39,8 @@
     "mcp"
   ],
   "scripts": {
-    "start": "node mcp/server.js"
+    "start": "node mcp/server.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
