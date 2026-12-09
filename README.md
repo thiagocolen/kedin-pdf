@@ -7,10 +7,15 @@ call it as a tool, and as a plain Node.js library you can `import` directly.
 Each image becomes one page, scaled to fit while preserving aspect ratio.
 Supported page formats (4:5 portrait, sized for image-carousel-style PDFs):
 
-| Format    | Description               |
-| --------- | -------------------------- |
-| `640x800` | 4:5 portrait, larger (default) |
-| `480x600` | 4:5 portrait, smaller       |
+| Format      | Description                                      |
+| ----------- | ------------------------------------------------ |
+| `1080x1350` | 4:5 portrait, LinkedIn recommended (default)     |
+| `1200x1500` | 4:5 portrait, LinkedIn alternative               |
+| `640x800`   | 4:5 portrait, larger                             |
+| `480x600`   | 4:5 portrait, smaller                            |
+
+For LinkedIn carousels, design your slides at **1080 × 1350 px** and keep
+the default format so each image maps 1:1 onto its page.
 
 ---
 
@@ -22,12 +27,13 @@ Supported page formats (4:5 portrait, sized for image-carousel-style PDFs):
   {
     "imagePaths": ["./images/page1.jpg", "./images/page2.png"],
     "outputPath": "./output/carousel.pdf",
-    "format": "640x800"
+    "format": "1080x1350"
   }
   ```
   `imagePaths` (required): array of image file paths, in page order.
   `outputPath` (required): where to write the PDF.
-  `format` (optional): `"640x800"` or `"480x600"`, defaults to `"640x800"`.
+  `format` (optional): `"1080x1350"`, `"1200x1500"`, `"640x800"` or
+  `"480x600"`, defaults to `"1080x1350"`.
 
 ---
 
@@ -139,7 +145,7 @@ import { createPdfFromImages } from "@thiagocolen/kedin-pdf";
 const outputPath = await createPdfFromImages(
   ["./images/page1.jpg", "./images/page2.png"],
   "./output/carousel.pdf",
-  { format: "480x600" } // optional, defaults to "640x800"
+  { format: "480x600" } // optional, defaults to "1080x1350"
 );
 
 console.log("PDF created at", outputPath);
@@ -186,7 +192,7 @@ script:
 import { createPdfFromImages } from "./src/index.js";
 
 await createPdfFromImages(["./img1.png", "./img2.png"], "./out.pdf", {
-  format: "640x800",
+  format: "1080x1350",
 });
 ```
 

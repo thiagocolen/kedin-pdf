@@ -9,7 +9,8 @@ import { resolvePdfFormat } from "./pdfFormats.js";
  *
  * @param {string[]} imagePaths - Paths to image files, in page order.
  * @param {string} outputPath - Where to write the generated PDF.
- * @param {{ format?: "640x800" | "480x600" }} [options]
+ * @param {{ format?: "1080x1350" | "1200x1500" | "640x800" | "480x600" }} [options]
+ *   `format` defaults to "1080x1350".
  * @returns {Promise<string>} The output path, once the PDF has been written.
  */
 export async function createPdfFromImages(imagePaths, outputPath, options = {}) {
