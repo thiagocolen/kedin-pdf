@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import { createPdfFromImages } from "../src/pdfGenerator.js";
 import { PDF_FORMATS, PDF_FORMAT_NAMES, DEFAULT_PDF_FORMAT } from "../src/pdfFormats.js";
+import { RESIZE_MODES, DEFAULT_RESIZE_MODE } from "../src/resizeModes.js";
 
 const server = new McpServer({ name: "kedin-pdf", version: "2.0.0" });
 
@@ -40,7 +41,9 @@ server.registerTool(
     title: "Create a multi-page PDF from images",
     description:
       "Creates a single multi-page PDF from a list of local image file paths, one image per page, " +
-      "scaled to fit the chosen page format while preserving aspect ratio.",
+      "resized to the chosen page format while preserving aspect ratio. By default (resizeMode " +
+      '"cover") each image fills the whole page and any overflow is cropped; use "contain" to fit ' +
+      "the whole image on the page instead, which may leave white bars.",
     inputSchema: {
       imagePaths: z
         .array(z.string())
@@ -51,17 +54,26 @@ server.registerTool(
         .enum(PDF_FORMAT_NAMES)
         .optional()
         .describe(`Output page size (default "${DEFAULT_PDF_FORMAT}"). See list_pdf_formats for options.`),
+      resizeMode: z
+        .enum(RESIZE_MODES)
+        .optional()
+        .describe(
+          `How each image fills the page (default "${DEFAULT_RESIZE_MODE}"). "cover" fills the whole ` +
+            'page and crops any overflow; "contain" fits the whole image and may leave white bars.'
+        ),
     },
   },
-  async ({ imagePaths, outputPath, format }) => {
+  async ({ imagePaths, outputPath, format, resizeMode }) => {
     try {
       const resolved = path.resolve(outputPath);
-      const resultPath = await createPdfFromImages(imagePaths, resolved, { format });
+      const resultPath = await createPdfFromImages(imagePaths, resolved, { format, resizeMode });
       return {
         content: [
           {
             type: "text",
-            text: `Created ${imagePaths.length}-page PDF (${format ?? DEFAULT_PDF_FORMAT}) at: ${resultPath}`,
+            text:
+              `Created ${imagePaths.length}-page PDF ` +
+              `(${format ?? DEFAULT_PDF_FORMAT}, ${resizeMode ?? DEFAULT_RESIZE_MODE}) at: ${resultPath}`,
           },
         ],
       };

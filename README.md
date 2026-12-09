@@ -4,7 +4,12 @@ Create multi-page PDFs from a list of images. Ships as an **MCP (Model
 Context Protocol) server** so agents like Claude Code and Claude Desktop can
 call it as a tool, and as a plain Node.js library you can `import` directly.
 
-Each image becomes one page, scaled to fit while preserving aspect ratio.
+Each image becomes one page, resized to fill the page while preserving
+aspect ratio — by default the image is scaled to **cover** the whole page
+(cropping any overflow) so there are no empty white margins. Pass
+`resizeMode: "contain"` if you'd rather shrink the image to fit entirely
+within the page, at the cost of possible white bars.
+
 Supported page formats (4:5 portrait, sized for image-carousel-style PDFs):
 
 | Format    | Description               |
@@ -22,12 +27,17 @@ Supported page formats (4:5 portrait, sized for image-carousel-style PDFs):
   {
     "imagePaths": ["./images/page1.jpg", "./images/page2.png"],
     "outputPath": "./output/carousel.pdf",
-    "format": "640x800"
+    "format": "640x800",
+    "resizeMode": "cover"
   }
   ```
   `imagePaths` (required): array of image file paths, in page order.
   `outputPath` (required): where to write the PDF.
   `format` (optional): `"640x800"` or `"480x600"`, defaults to `"640x800"`.
+  `resizeMode` (optional): `"cover"` or `"contain"`, defaults to `"cover"`.
+  `"cover"` fills the whole page and crops any overflow, so there's no white
+  space. `"contain"` shrinks the image to fit entirely on the page, which can
+  leave white bars where the aspect ratios don't match.
 
 ---
 
@@ -139,7 +149,7 @@ import { createPdfFromImages } from "@thiagocolen/kedin-pdf";
 const outputPath = await createPdfFromImages(
   ["./images/page1.jpg", "./images/page2.png"],
   "./output/carousel.pdf",
-  { format: "480x600" } // optional, defaults to "640x800"
+  { format: "480x600", resizeMode: "cover" } // both optional; defaults: "640x800", "cover"
 );
 
 console.log("PDF created at", outputPath);
